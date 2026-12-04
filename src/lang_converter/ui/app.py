@@ -2,7 +2,23 @@
 
 from __future__ import annotations
 
+import os
+import sys
+from pathlib import Path
+
 import streamlit as st
+
+_SRC_DIR = str(Path(__file__).resolve().parents[2])
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
+# Bridge Streamlit Community Cloud secrets into environment variables when present
+try:
+    for _k, _v in st.secrets.items():
+        if isinstance(_v, (str, int, float, bool)) and _k not in os.environ:
+            os.environ[_k] = str(_v)
+except Exception:
+    pass
 
 from lang_converter.config import Settings, load_settings
 from lang_converter.dictionary import ExcelDictionaryManager
