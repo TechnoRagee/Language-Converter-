@@ -1,0 +1,207 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="flow" name="Language Converter Agent">
+    <mxGraphModel dx="1200" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1220" pageHeight="1690" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="&lt;b&gt;Language Converter Agent&lt;/b&gt;&lt;br&gt;English to Hindi, Tamil, Malayalam, Telugu" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="400" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="lg1" value="Input" style="rounded=1;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="900" y="20" width="110" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="Translation" style="rounded=1;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="20" width="110" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="Exception words" style="rounded=1;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="900" y="56" width="110" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg4" value="Output" style="rounded=1;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="56" width="110" height="28" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="start" value="START" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="20" width="200" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="inDec" value="Input type?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="500" y="110" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="inStr" value="&lt;b&gt;English text&lt;/b&gt;&lt;br&gt;Typed or pasted string" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="170" y="230" width="240" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="inDoc" value="&lt;b&gt;Word file (.docx)&lt;/b&gt;&lt;br&gt;Read headings, paragraphs, tables&lt;br&gt;and remember the formatting" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="790" y="225" width="240" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="prep" value="&lt;b&gt;1. Prepare text&lt;/b&gt;&lt;br&gt;Clean and split into sentences" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="450" y="350" width="300" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="protect" value="&lt;b&gt;2. Tag exception words&lt;/b&gt;&lt;br&gt;Swap each listed word for a tag, e.g. [[W1]], so translation does not change it" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="450" y="450" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="addWord" value="&lt;b&gt;User adds or edits words&lt;/b&gt;&lt;br&gt;At any time (optional)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="900" y="330" width="240" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0add" value="Save" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#d79b00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="addWord" target="list">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="list" value="&lt;b&gt;Saved exception word list&lt;/b&gt;&lt;br&gt;Used for every speech&lt;br&gt;English word and replacement&lt;br&gt;for each language" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="900" y="435" width="240" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="hi" value="&lt;b&gt;3a. Translate&lt;/b&gt;&lt;br&gt;Hindi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="140" y="590" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ta" value="&lt;b&gt;3b. Translate&lt;/b&gt;&lt;br&gt;Tamil" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="380" y="590" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ml" value="&lt;b&gt;3c. Translate&lt;/b&gt;&lt;br&gt;Malayalam" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="620" y="590" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="te" value="&lt;b&gt;3d. Translate&lt;/b&gt;&lt;br&gt;Telugu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="860" y="590" width="200" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="semi" value="&lt;b&gt;4. Semi-ready speech&lt;/b&gt;&lt;br&gt;4 draft versions, tags still inside" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="705" width="300" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="replace" value="&lt;b&gt;5. Replace exception words&lt;/b&gt;&lt;br&gt;Swap each tag for the word listed for that language" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="450" y="830" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="check" value="All words replaced correctly?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="480" y="940" width="240" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="retry" value="&lt;b&gt;Retry that sentence&lt;/b&gt;&lt;br&gt;Maximum 2 times, then flag it for manual fix" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="140" y="960" width="230" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="grammar" value="&lt;b&gt;6. Grammar polish&lt;/b&gt;&lt;br&gt;Fix word endings and flow, then re-check that listed words are unchanged" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1095" width="300" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="review" value="&lt;b&gt;7. Human review&lt;/b&gt;&lt;br&gt;Check, edit flagged lines, approve" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="450" y="1210" width="300" height="70" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="outDec" value="Input was?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="500" y="1330" width="200" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="outStr" value="&lt;b&gt;8a. Text output&lt;/b&gt;&lt;br&gt;Final text in 4 languages&lt;br&gt;(Word download optional)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="170" y="1455" width="240" height="75" as="geometry"/>
+        </mxCell>
+        <mxCell id="outDoc" value="&lt;b&gt;8b. Word output&lt;/b&gt;&lt;br&gt;4 .docx files, same layout&lt;br&gt;as the input file" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="790" y="1450" width="240" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="end" value="END" style="ellipse;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="1590" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="start" target="inDec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="Text" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="inDec" target="inStr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="Word file" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="inDec" target="inDoc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="inStr" target="prep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=0.75;entryY=0;" edge="1" parent="1" source="inDoc" target="prep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="prep" target="protect">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#d79b00;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="list" target="protect">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;strokeColor=#d79b00;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="list" target="replace">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1180" y="485"/><mxPoint x="1180" y="865"/></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="t1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="protect" target="hi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="600" y="555"/><mxPoint x="240" y="555"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="protect" target="ta">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="600" y="555"/><mxPoint x="480" y="555"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="protect" target="ml">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="600" y="555"/><mxPoint x="720" y="555"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="protect" target="te">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="600" y="555"/><mxPoint x="960" y="555"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="hi" target="semi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="240" y="678"/><mxPoint x="600" y="678"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ta" target="semi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="480" y="678"/><mxPoint x="600" y="678"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ml" target="semi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="720" y="678"/><mxPoint x="600" y="678"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="te" target="semi">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="960" y="678"/><mxPoint x="600" y="678"/></Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=0.85;" edge="1" parent="1" source="semi" target="replace">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e10" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="replace" target="check">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e11" value="No" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="check" target="retry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e12" value="Retry" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="retry" target="protect">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="80" y="995"/><mxPoint x="80" y="485"/></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e13" value="Still failing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="retry" target="review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e14" value="Yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="check" target="grammar">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="grammar" target="review">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e16" value="Approved" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;" edge="1" parent="1" source="review" target="outDec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e17" value="Text" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="outDec" target="outStr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e18" value="Word file" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=1;exitY=0.5;entryX=0.5;entryY=0;" edge="1" parent="1" source="outDec" target="outDoc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="outStr" target="end">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;exitX=0.5;exitY=0.85;entryX=1;entryY=0.5;" edge="1" parent="1" source="outDoc" target="end">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

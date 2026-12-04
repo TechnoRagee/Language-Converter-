@@ -1,0 +1,2 @@
+streamlit run src\lang_converter\ui\app.py
+.venv\Scripts\streamlit.exe run src\lang_converter\ui\app.py
