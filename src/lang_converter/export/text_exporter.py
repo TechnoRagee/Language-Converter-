@@ -19,11 +19,13 @@ class TextExporter:
         *,
         blocks: list[SourceBlock],
         translations: list[SentenceTranslation],
+        target_languages: list[TargetLanguage] | None = None,
     ) -> dict[TargetLanguage, str]:
+        langs = target_languages or list(ALL_LANGUAGES)
         tr_map = {(t.sentence_id, t.language): t for t in translations}
         outputs: dict[TargetLanguage, str] = {}
 
-        for lang in ALL_LANGUAGES:
+        for lang in langs:
             rendered_blocks: list[str] = []
             for block in blocks:
                 sentence_texts: list[str] = []
@@ -46,10 +48,15 @@ class TextExporter:
         base_name: str,
         blocks: list[SourceBlock],
         translations: list[SentenceTranslation],
+        target_languages: list[TargetLanguage] | None = None,
     ) -> tuple[dict[TargetLanguage, str], dict[TargetLanguage, Path]]:
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = Path(base_name).stem or "translation"
-        texts = cls.build_language_texts(blocks=blocks, translations=translations)
+        texts = cls.build_language_texts(
+            blocks=blocks,
+            translations=translations,
+            target_languages=target_languages,
+        )
         paths: dict[TargetLanguage, Path] = {}
 
         for lang, content in texts.items():

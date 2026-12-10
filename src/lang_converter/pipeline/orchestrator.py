@@ -81,6 +81,7 @@ class TranslationOrchestrator:
         model_name: str | None = None,
         run_polishing: bool = True,
         polish_dictionary_only: bool = False,
+        target_languages: list[TargetLanguage] | None = None,
         auto_approve_passed: bool | None = None,
         enable_fallback: bool | None = None,
         fallback_model_name: str | None = None,
@@ -89,6 +90,10 @@ class TranslationOrchestrator:
         """Execute Stages 1–6 on plain English text and return `job_id`."""
         if not text or not text.strip():
             raise ValueError("Input English text cannot be empty.")
+
+        chosen_langs = list(dict.fromkeys(target_languages)) if target_languages else list(ALL_LANGUAGES)
+        if not chosen_langs:
+            raise ValueError("Select at least one target language.")
 
         job_id = uuid.uuid4().hex[:12]
         provider = self._get_provider(
@@ -108,6 +113,7 @@ class TranslationOrchestrator:
             input_format=InputFormat.PLAIN_TEXT,
             provider=provider.name,
             model=provider.model,
+            target_languages=chosen_langs,
             status=JobStatus.INGESTED,
             total_paragraphs=len(blocks),
         )
@@ -134,6 +140,7 @@ class TranslationOrchestrator:
         model_name: str | None = None,
         run_polishing: bool = True,
         polish_dictionary_only: bool = False,
+        target_languages: list[TargetLanguage] | None = None,
         auto_approve_passed: bool | None = None,
         enable_fallback: bool | None = None,
         fallback_model_name: str | None = None,
@@ -143,6 +150,10 @@ class TranslationOrchestrator:
         docx_path = Path(docx_path)
         if not docx_path.exists():
             raise FileNotFoundError(f"DOCX file not found: {docx_path}")
+
+        chosen_langs = list(dict.fromkeys(target_languages)) if target_languages else list(ALL_LANGUAGES)
+        if not chosen_langs:
+            raise ValueError("Select at least one target language.")
 
         job_id = uuid.uuid4().hex[:12]
         provider = self._get_provider(
@@ -169,6 +180,7 @@ class TranslationOrchestrator:
             source_copy_path=str(source_copy),
             provider=provider.name,
             model=provider.model,
+            target_languages=chosen_langs,
             status=JobStatus.INGESTED,
             docx_warnings=docx_warnings,
             total_paragraphs=total_paragraphs,
@@ -242,8 +254,12 @@ class TranslationOrchestrator:
         self.store.save_occurrences(job.job_id, all_occurrences)
 
         # Stage 3 & 4 — Parallel translation + placeholder validation + targeted retries
+        target_langs = tuple(job.target_languages or ALL_LANGUAGES)
         if on_stage:
-            on_stage(f"Stages 3–4: Translating {len(segments)} sentence(s) into 6 languages in batches of {self.settings.batch_size}...")
+            on_stage(
+                f"Stages 3–4: Translating {len(segments)} sentence(s) into {len(target_langs)} "
+                f"language(s) in batches of {self.settings.batch_size}..."
+            )
         runner = TranslationRunner(
             provider,
             max_concurrency=self.settings.max_concurrency,
@@ -254,7 +270,9 @@ class TranslationOrchestrator:
             if on_stage and (done == total or done % 15 == 0):
                 on_stage(f"Stages 3–4 progress: {done}/{total} sentence translations validated...")
 
-        translations = await runner.translate_all(segments, on_progress=_tr_prog)
+        translations = await runner.translate_all(
+            segments, languages=target_langs, on_progress=_tr_prog
+        )
 
         # Stage 5 — Deterministic dictionary replacement & validation
         if on_stage:

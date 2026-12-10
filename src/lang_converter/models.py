@@ -196,6 +196,7 @@ class JobRecord(BaseModel):
     source_copy_path: str | None = None
     provider: str
     model: str
+    target_languages: list[TargetLanguage] = Field(default_factory=lambda: list(ALL_LANGUAGES))
     status: JobStatus = JobStatus.INGESTED
     docx_warnings: list[str] = Field(default_factory=list)
     total_paragraphs: int = 0

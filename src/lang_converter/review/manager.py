@@ -307,6 +307,8 @@ class ReviewManager:
 
     def can_export(self, job_id: str) -> tuple[bool, list[str]]:
         """Return `(allowed, blocking_reasons)` for final export."""
+        job = self.store.get_job(job_id)
+        target_langs = (job.target_languages if job and job.target_languages else list(ALL_LANGUAGES))
         segments = self.store.get_segments(job_id)
         if not segments:
             return False, ["Job has no source segments."]
@@ -319,7 +321,7 @@ class ReviewManager:
 
         reasons: list[str] = []
         for seg in segments:
-            for lang in ALL_LANGUAGES:
+            for lang in target_langs:
                 tr = tr_map.get((seg.sentence_id, lang))
                 lang_name = LANGUAGE_SPECS[lang].name
                 if tr is None:

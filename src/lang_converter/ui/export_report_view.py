@@ -27,13 +27,16 @@ def _build_zip_bytes(file_paths: list[Path]) -> bytes:
 
 
 def _discover_existing_outputs(
-    output_dir: Path, base_name: str
+    output_dir: Path,
+    base_name: str,
+    target_languages: list[TargetLanguage] | None = None,
 ) -> tuple[dict[TargetLanguage, Path], dict[TargetLanguage, Path]]:
     """Find previously generated .docx and .txt outputs on disk for a job."""
     stem = Path(base_name).stem or "translation"
+    langs = target_languages or list(ALL_LANGUAGES)
     docx_paths: dict[TargetLanguage, Path] = {}
     txt_paths: dict[TargetLanguage, Path] = {}
-    for lang in ALL_LANGUAGES:
+    for lang in langs:
         lang_name = LANGUAGE_SPECS[lang].name
         dp = output_dir / f"{stem}_{lang_name}.docx"
         if dp.exists():
@@ -81,22 +84,25 @@ def render_export_report_view(
     else:
         st.success("All mandatory validations and approvals passed. Export is unlocked.")
         output_dir = settings.jobs_dir / job_id / "output"
+        target_langs = job.target_languages or list(ALL_LANGUAGES)
         blocks = store.get_blocks(job_id)
         translations = store.get_translations(job_id)
 
-        if st.button("Generate Final 6-Language Outputs (Word .docx + Text)", type="primary"):
+        if st.button(f"Generate Final Outputs ({len(target_langs)} Language{'s' if len(target_langs) != 1 else ''})", type="primary"):
             if job.input_format == InputFormat.PLAIN_TEXT:
                 texts, txt_paths = TextExporter.export_files(
                     output_dir=output_dir,
                     base_name=job.source_name,
                     blocks=blocks,
                     translations=translations,
+                    target_languages=target_langs,
                 )
                 docx_paths = DocxExporter.export_plain_text_docx(
                     output_dir=output_dir,
                     base_name=job.source_name,
                     blocks=blocks,
                     translations=translations,
+                    target_languages=target_langs,
                 )
                 st.session_state[f"export_texts_{job_id}"] = texts
                 st.session_state[f"export_txt_paths_{job_id}"] = txt_paths
@@ -115,24 +121,27 @@ def render_export_report_view(
                     original_filename=job.source_name,
                     blocks=blocks,
                     translations=translations,
+                    target_languages=target_langs,
                 )
                 docx_ok, docx_issues = FinalValidator.validate_exported_docx(
                     source_copy_path=Path(job.source_copy_path),
                     output_paths=docx_paths,
                     original_filename=job.source_name,
+                    target_languages=target_langs,
                 )
                 texts, txt_paths = TextExporter.export_files(
                     output_dir=output_dir,
                     base_name=job.source_name,
                     blocks=blocks,
                     translations=translations,
+                    target_languages=target_langs,
                 )
                 if not docx_ok:
                     st.error("DOCX post-export validation detected errors:")
                     for issue in docx_issues:
                         st.write(f"- {issue}")
                 else:
-                    st.success("All 6 exported Word (.docx) files passed structural and tag-free verification.")
+                    st.success(f"All {len(target_langs)} exported Word (.docx) file(s) passed structural and tag-free verification.")
                     job.status = JobStatus.EXPORTED
                     store.save_job(job)
                     store.log_audit_event(job_id, "EXPORTED_DOCX", "human_reviewer")
@@ -142,7 +151,7 @@ def render_export_report_view(
                 st.session_state[f"export_docx_paths_{job_id}"] = docx_paths
                 st.session_state[f"export_notices_{job_id}"] = [*notices, *docx_issues]
 
-        disk_docx, disk_txt = _discover_existing_outputs(output_dir, job.source_name)
+        disk_docx, disk_txt = _discover_existing_outputs(output_dir, job.source_name, target_langs)
         export_docx_paths: dict[TargetLanguage, Path] = (
             st.session_state.get(f"export_docx_paths_{job_id}") or disk_docx
         )
@@ -168,8 +177,8 @@ def render_export_report_view(
                 mime="application/zip",
                 key=f"zip_docx_{job_id}",
             )
-            dl_cols = st.columns(3)
-            for idx, lang in enumerate(ALL_LANGUAGES):
+            dl_cols = st.columns(min(3, len(target_langs)))
+            for idx, lang in enumerate(target_langs):
                 p: Path | None = export_docx_paths.get(lang)
                 if p and p.exists():
                     with dl_cols[idx % 3]:
@@ -191,8 +200,8 @@ def render_export_report_view(
                     mime="application/zip",
                     key=f"zip_txt_{job_id}",
                 )
-                t_cols = st.columns(3)
-                for idx, lang in enumerate(ALL_LANGUAGES):
+                t_cols = st.columns(min(3, len(target_langs)))
+                for idx, lang in enumerate(target_langs):
                     p = export_txt_paths.get(lang)
                     if p and p.exists():
                         with t_cols[idx % 3]:
@@ -206,8 +215,8 @@ def render_export_report_view(
 
         if export_texts:
             st.subheader("Translated Text Preview (Copy / View)")
-            lang_tabs = st.tabs([LANGUAGE_SPECS[lang].name for lang in ALL_LANGUAGES])
-            for tab, lang in zip(lang_tabs, ALL_LANGUAGES):
+            lang_tabs = st.tabs([LANGUAGE_SPECS[lang].name for lang in target_langs])
+            for tab, lang in zip(lang_tabs, target_langs):
                 with tab:
                     st.code(export_texts.get(lang, ""), language=None)
 

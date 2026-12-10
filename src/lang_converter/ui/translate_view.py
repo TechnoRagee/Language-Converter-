@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from lang_converter.config import Settings
+from lang_converter.config import ALL_LANGUAGES, LANGUAGE_SPECS, Settings
 from lang_converter.dictionary import ExcelDictionaryManager
 from lang_converter.models import ApprovalStatus
 from lang_converter.pipeline import TranslationOrchestrator
@@ -222,6 +222,16 @@ def render_translate_view(
                 "Add it to `.env` or select `ollama` / `mock`."
             )
 
+        selected_languages = st.multiselect(
+            "Target Languages",
+            options=list(ALL_LANGUAGES),
+            default=list(ALL_LANGUAGES),
+            format_func=lambda lang: f"{LANGUAGE_SPECS[lang].name} ({lang.value})",
+            help="Translate all 6 languages or pick specific language(s) to save time and API quota.",
+        )
+        if not selected_languages:
+            st.warning("Select at least one target language above.")
+
     input_mode = st.radio("Input Format", ["Plain Text", "Microsoft Word (.docx)"], horizontal=True)
 
     orchestrator = TranslationOrchestrator(
@@ -244,6 +254,9 @@ def render_translate_view(
                 f"Job `{job_id}` complete: **{approved}/{total}** translations approved; **{pending}** flagged/unapproved item(s) require review in **3. Verification & Auto-Approval**."
             )
 
+    lang_count = len(selected_languages)
+    lang_label = f"{lang_count} Language{'s' if lang_count != 1 else ''}"
+
     if input_mode == "Plain Text":
         source_name = st.text_input("Document Label", value="speech_text.txt")
         text_input = st.text_area(
@@ -251,7 +264,11 @@ def render_translate_view(
             height=200,
             placeholder="Paste your English speech or paragraph(s) here...",
         )
-        if st.button("Start 6-Language Translation", type="primary", disabled=not text_input.strip()):
+        if st.button(
+            f"Start Translation ({lang_label})",
+            type="primary",
+            disabled=(not text_input.strip() or not selected_languages),
+        ):
             status_box = st.status("Running translation pipeline...", expanded=True)
             live_line = status_box.empty()
             try:
@@ -263,6 +280,7 @@ def render_translate_view(
                         model_name=model_name.strip() or None,
                         run_polishing=run_polishing,
                         polish_dictionary_only=polish_dictionary_only,
+                        target_languages=selected_languages,
                         auto_approve_passed=auto_approve_passed,
                         enable_fallback=enable_fallback,
                         fallback_model_name=fallback_model_name,
@@ -277,7 +295,11 @@ def render_translate_view(
                 st.error(str(exc))
     else:
         uploaded = st.file_uploader("Upload English Word document (.docx)", type=["docx"])
-        if uploaded is not None and st.button("Process DOCX & Translate into 6 Languages", type="primary"):
+        if uploaded is not None and st.button(
+            f"Process DOCX & Translate ({lang_label})",
+            type="primary",
+            disabled=not selected_languages,
+        ):
             status_box = st.status("Running DOCX translation pipeline...", expanded=True)
             live_line = status_box.empty()
             try:
@@ -291,6 +313,7 @@ def render_translate_view(
                             model_name=model_name.strip() or None,
                             run_polishing=run_polishing,
                             polish_dictionary_only=polish_dictionary_only,
+                            target_languages=selected_languages,
                             auto_approve_passed=auto_approve_passed,
                             enable_fallback=enable_fallback,
                             fallback_model_name=fallback_model_name,

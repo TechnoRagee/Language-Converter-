@@ -37,7 +37,9 @@ class ReportBuilder:
 
         distinct_dict_entries = {occ.entry_id for occ in occurrences}
 
-        # Sentence-level rollup across the 6 languages
+        target_langs = job.target_languages or list(ALL_LANGUAGES)
+
+        # Sentence-level rollup across selected target languages
         sentence_trs: dict[str, list] = {s.sentence_id: [] for s in segments}
         for tr in translations:
             sentence_trs.setdefault(tr.sentence_id, []).append(tr)
@@ -45,7 +47,7 @@ class ReportBuilder:
         total_translated_sentences = sum(
             1
             for s in segments
-            if len(sentence_trs.get(s.sentence_id, [])) == len(ALL_LANGUAGES)
+            if len(sentence_trs.get(s.sentence_id, [])) >= len(target_langs)
             and all(t.final_text.strip() for t in sentence_trs[s.sentence_id])
         )
         total_failed_sentences = sum(
@@ -64,14 +66,14 @@ class ReportBuilder:
         total_approved_sentences = sum(
             1
             for s in segments
-            if len(sentence_trs.get(s.sentence_id, [])) == len(ALL_LANGUAGES)
+            if len(sentence_trs.get(s.sentence_id, [])) >= len(target_langs)
             and all(t.approval_status == ApprovalStatus.APPROVED_FINAL for t in sentence_trs[s.sentence_id])
         )
 
         # Language-wise report
         language_rows: list[LanguageReportRow] = []
         error_rows: list[ErrorReportRow] = []
-        for lang in ALL_LANGUAGES:
+        for lang in target_langs:
             spec = LANGUAGE_SPECS[lang]
             lang_trs = [t for t in translations if t.language == lang]
             translated_count = sum(

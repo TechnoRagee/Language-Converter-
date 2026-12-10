@@ -97,3 +97,47 @@ async def test_multi_sentence_batched_pipeline_auto_approves(tmp_settings, seede
     for lang in ALL_LANGUAGES:
         assert docx_paths[lang].suffix == ".docx"
         assert docx_paths[lang].exists()
+
+
+async def test_subset_target_languages_end_to_end(tmp_settings, seeded_dict) -> None:
+    from lang_converter.config import TargetLanguage
+
+    store = SQLiteStore(tmp_settings.db_path)
+    orchestrator = TranslationOrchestrator(
+        settings=tmp_settings,
+        store=store,
+        dictionary_manager=seeded_dict,
+        provider=MockProvider(),
+    )
+    chosen = [TargetLanguage.HINDI, TargetLanguage.TAMIL]
+    job_id = await orchestrator.run_text_job(
+        "Our company supports growth.",
+        source_name="subset.txt",
+        target_languages=chosen,
+        auto_approve_passed=True,
+    )
+
+    job = store.get_job(job_id)
+    assert job is not None
+    assert job.target_languages == chosen
+    assert len(store.get_translations(job_id)) == 2
+
+    ok, reasons = ReviewManager(store).can_export(job_id)
+    assert ok is True
+    assert reasons == []
+
+    val = FinalValidator(store).validate_before_export(job_id)
+    assert val.passed is True
+
+    texts, txt_paths = TextExporter.export_files(
+        output_dir=tmp_settings.jobs_dir / job_id / "output",
+        base_name="subset.txt",
+        blocks=store.get_blocks(job_id),
+        translations=store.get_translations(job_id),
+        target_languages=chosen,
+    )
+    assert set(texts.keys()) == set(chosen)
+    assert set(txt_paths.keys()) == set(chosen)
+
+    report = ReportBuilder(store).build(job_id)
+    assert [r.language for r in report.language_rows] == chosen

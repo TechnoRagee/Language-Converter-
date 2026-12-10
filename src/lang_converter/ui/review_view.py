@@ -48,6 +48,7 @@ def render_review_view(
         else:
             st.error(msg)
 
+    target_langs = job.target_languages or list(ALL_LANGUAGES)
     segments = store.get_segments(job_id)
     translations = store.get_translations(job_id)
     occurrences = store.get_occurrences(job_id)
@@ -58,7 +59,7 @@ def render_review_view(
     for occ in occurrences:
         occ_by_sentence[occ.sentence_id].append(occ)
 
-    total_cells = len(segments) * len(ALL_LANGUAGES)
+    total_cells = len(segments) * len(target_langs)
     approved_cells = sum(1 for t in translations if t.approval_status == ApprovalStatus.APPROVED_FINAL)
     flagged_cells = sum(
         1
@@ -69,7 +70,7 @@ def render_review_view(
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("Sentences", len(segments))
-    m2.metric("Approved (of 6x)", f"{approved_cells} / {total_cells}")
+    m2.metric(f"Approved (of {len(target_langs)}x)", f"{approved_cells} / {total_cells}")
     m3.metric("Flagged / Needs Review", flagged_cells)
     m4.metric("Job Status", job.status.value)
 
@@ -131,7 +132,7 @@ def render_review_view(
     # Filter sentences before paginating so rendering stays fast on large documents
     filtered_segments = []
     for seg in segments:
-        seg_trs = [tr_map.get((seg.sentence_id, lang)) for lang in ALL_LANGUAGES]
+        seg_trs = [tr_map.get((seg.sentence_id, lang)) for lang in target_langs]
         is_flagged = any(
             t is None
             or t.validation_status in {ValidationStatus.FAIL, ValidationStatus.WARNING}
@@ -197,13 +198,13 @@ def render_review_view(
                 occ_rows = []
                 for occ in seg_occs:
                     r = {"Placeholder": f"[[{occ.placeholder_id}]]", "Matched": occ.matched_text}
-                    for lang in ALL_LANGUAGES:
+                    for lang in target_langs:
                         r[LANGUAGE_SPECS[lang].name] = occ.replacements[lang]
                     occ_rows.append(r)
                 st.dataframe(occ_rows, use_container_width=True, hide_index=True)
 
-            cols = st.columns(2)
-            for idx, lang in enumerate(ALL_LANGUAGES):
+            cols = st.columns(min(2, len(target_langs)))
+            for idx, lang in enumerate(target_langs):
                 spec = LANGUAGE_SPECS[lang]
                 tr = seg_trs[idx]
                 with cols[idx % 2]:

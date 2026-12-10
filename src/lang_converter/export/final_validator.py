@@ -77,9 +77,10 @@ class FinalValidator:
                 issues=["No source sentences found."],
             )
 
+        target_langs = job.target_languages or list(ALL_LANGUAGES)
         for seg in segments:
             seg_occs = occ_by_sentence.get(seg.sentence_id, [])
-            for lang in ALL_LANGUAGES:
+            for lang in target_langs:
                 lang_label = LANGUAGE_SPECS[lang].name
                 tr = tr_map.get((seg.sentence_id, lang))
                 if tr is None:
@@ -140,10 +141,12 @@ class FinalValidator:
         source_copy_path: Path,
         output_paths: dict[TargetLanguage, Path],
         original_filename: str,
+        target_languages: list[TargetLanguage] | None = None,
     ) -> tuple[bool, list[str]]:
-        """Section 15 DOCX verification: open all 6 files, verify structure and zero leftover tags."""
+        """Section 15 DOCX verification: open exported files, verify structure and zero leftover tags."""
         issues: list[str] = []
-        expected_names = DocxExporter.expected_filenames(original_filename)
+        langs = target_languages or list(ALL_LANGUAGES)
+        expected_names = DocxExporter.expected_filenames(original_filename, langs)
 
         try:
             src_doc = Document(str(source_copy_path))
@@ -152,7 +155,7 @@ class FinalValidator:
         except Exception as exc:
             return False, [f"Failed to reopen source copy for comparison: {exc}"]
 
-        for lang in ALL_LANGUAGES:
+        for lang in langs:
             lang_name = LANGUAGE_SPECS[lang].name
             out_path = output_paths.get(lang)
             if out_path is None or not out_path.exists():

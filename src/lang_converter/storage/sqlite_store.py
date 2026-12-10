@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from lang_converter.config import TargetLanguage
+from lang_converter.config import ALL_LANGUAGES, TargetLanguage
 from lang_converter.models import (
     ApprovalStatus,
     AttemptRecord,
@@ -60,6 +60,7 @@ class SQLiteStore:
                     source_copy_path TEXT,
                     provider TEXT NOT NULL,
                     model TEXT NOT NULL,
+                    target_languages_json TEXT NOT NULL DEFAULT '["hi","ta","ml","te","bn","mr"]',
                     status TEXT NOT NULL,
                     docx_warnings_json TEXT NOT NULL DEFAULT '[]',
                     total_paragraphs INTEGER NOT NULL DEFAULT 0,
@@ -142,6 +143,14 @@ class SQLiteStore:
                 );
                 """
             )
+            cols = {
+                r["name"] for r in conn.execute("PRAGMA table_info(jobs)").fetchall()
+            }
+            if "target_languages_json" not in cols:
+                conn.execute(
+                    "ALTER TABLE jobs ADD COLUMN target_languages_json TEXT NOT NULL "
+                    "DEFAULT '[\"hi\",\"ta\",\"ml\",\"te\",\"bn\",\"mr\"]'"
+                )
 
     def save_job(self, job: JobRecord) -> None:
         job.updated_at = utc_now_iso()
@@ -150,14 +159,15 @@ class SQLiteStore:
                 """
                 INSERT INTO jobs (
                     job_id, source_name, input_format, source_copy_path, provider, model,
-                    status, docx_warnings_json, total_paragraphs, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    target_languages_json, status, docx_warnings_json, total_paragraphs, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(job_id) DO UPDATE SET
                     source_name = excluded.source_name,
                     input_format = excluded.input_format,
                     source_copy_path = excluded.source_copy_path,
                     provider = excluded.provider,
                     model = excluded.model,
+                    target_languages_json = excluded.target_languages_json,
                     status = excluded.status,
                     docx_warnings_json = excluded.docx_warnings_json,
                     total_paragraphs = excluded.total_paragraphs,
@@ -170,6 +180,7 @@ class SQLiteStore:
                     job.source_copy_path,
                     job.provider,
                     job.model,
+                    json.dumps([lang.value for lang in (job.target_languages or list(ALL_LANGUAGES))]),
                     job.status.value,
                     json.dumps(job.docx_warnings),
                     job.total_paragraphs,
@@ -178,11 +189,14 @@ class SQLiteStore:
                 ),
             )
 
-    def get_job(self, job_id: str) -> JobRecord | None:
-        with self._connect() as conn:
-            row = conn.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
-        if row is None:
-            return None
+    @staticmethod
+    def _row_to_job(row: sqlite3.Row) -> JobRecord:
+        raw_langs = row["target_languages_json"] if "target_languages_json" in row.keys() else None
+        langs = (
+            [TargetLanguage(code) for code in json.loads(raw_langs)]
+            if raw_langs
+            else list(ALL_LANGUAGES)
+        )
         return JobRecord(
             job_id=row["job_id"],
             source_name=row["source_name"],
@@ -190,6 +204,7 @@ class SQLiteStore:
             source_copy_path=row["source_copy_path"],
             provider=row["provider"],
             model=row["model"],
+            target_languages=langs or list(ALL_LANGUAGES),
             status=JobStatus(row["status"]),
             docx_warnings=json.loads(row["docx_warnings_json"]),
             total_paragraphs=row["total_paragraphs"],
@@ -197,27 +212,19 @@ class SQLiteStore:
             updated_at=row["updated_at"],
         )
 
+    def get_job(self, job_id: str) -> JobRecord | None:
+        with self._connect() as conn:
+            row = conn.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)).fetchone()
+        if row is None:
+            return None
+        return self._row_to_job(row)
+
     def list_jobs(self, limit: int = 50) -> list[JobRecord]:
         with self._connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM jobs ORDER BY updated_at DESC LIMIT ?", (limit,)
             ).fetchall()
-        return [
-            JobRecord(
-                job_id=row["job_id"],
-                source_name=row["source_name"],
-                input_format=InputFormat(row["input_format"]),
-                source_copy_path=row["source_copy_path"],
-                provider=row["provider"],
-                model=row["model"],
-                status=JobStatus(row["status"]),
-                docx_warnings=json.loads(row["docx_warnings_json"]),
-                total_paragraphs=row["total_paragraphs"],
-                created_at=row["created_at"],
-                updated_at=row["updated_at"],
-            )
-            for row in rows
-        ]
+        return [self._row_to_job(row) for row in rows]
 
     def save_blocks(self, job_id: str, blocks: list[SourceBlock]) -> None:
         with self._connect() as conn:

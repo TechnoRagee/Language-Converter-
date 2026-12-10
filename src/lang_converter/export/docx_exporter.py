@@ -207,11 +207,15 @@ class DocxExporter:
     """Generates 6 separate format-preserved .docx files from approved translations."""
 
     @staticmethod
-    def expected_filenames(original_filename: str) -> dict[TargetLanguage, str]:
+    def expected_filenames(
+        original_filename: str,
+        target_languages: list[TargetLanguage] | None = None,
+    ) -> dict[TargetLanguage, str]:
         stem = Path(original_filename).stem
+        langs = target_languages or list(ALL_LANGUAGES)
         return {
             lang: f"{stem}_{LANGUAGE_SPECS[lang].name}.docx"
-            for lang in ALL_LANGUAGES
+            for lang in langs
         }
 
     @classmethod
@@ -223,15 +227,17 @@ class DocxExporter:
         original_filename: str,
         blocks: list[SourceBlock],
         translations: list[SentenceTranslation],
+        target_languages: list[TargetLanguage] | None = None,
     ) -> tuple[dict[TargetLanguage, Path], list[str]]:
         """Clone source DOCX per language, apply approved translations, and return `(paths, notices)`."""
         output_dir.mkdir(parents=True, exist_ok=True)
+        langs = target_languages or list(ALL_LANGUAGES)
         tr_map = {(t.sentence_id, t.language): t for t in translations}
-        filenames = cls.expected_filenames(original_filename)
+        filenames = cls.expected_filenames(original_filename, langs)
         output_paths: dict[TargetLanguage, Path] = {}
         formatting_notices: list[str] = []
 
-        for lang in ALL_LANGUAGES:
+        for lang in langs:
             lang_name = LANGUAGE_SPECS[lang].name
             out_path = output_dir / filenames[lang]
             doc: DocxDocument = Document(str(source_copy_path))
@@ -312,14 +318,16 @@ class DocxExporter:
         base_name: str,
         blocks: list[SourceBlock],
         translations: list[SentenceTranslation],
+        target_languages: list[TargetLanguage] | None = None,
     ) -> dict[TargetLanguage, Path]:
-        """Create 6 clean Word (.docx) files when the source input was plain text."""
+        """Create Word (.docx) files when the source input was plain text."""
         output_dir.mkdir(parents=True, exist_ok=True)
+        langs = target_languages or list(ALL_LANGUAGES)
         tr_map = {(t.sentence_id, t.language): t for t in translations}
-        filenames = cls.expected_filenames(base_name)
+        filenames = cls.expected_filenames(base_name, langs)
         output_paths: dict[TargetLanguage, Path] = {}
 
-        for lang in ALL_LANGUAGES:
+        for lang in langs:
             out_path = output_dir / filenames[lang]
             doc = Document()
             for block in blocks:
