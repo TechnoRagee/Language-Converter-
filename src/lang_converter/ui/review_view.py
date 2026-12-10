@@ -295,6 +295,9 @@ def render_review_view(
                                 language=lang,
                             )
                         )
+                        st.session_state.pop(
+                            f"txt_{job_id}_{seg.sentence_id}_{lang.value}", None
+                        )
                         st.session_state["review_flash"] = (
                             "success",
                             f"Retranslated {seg.sentence_id} ({spec.name}).",

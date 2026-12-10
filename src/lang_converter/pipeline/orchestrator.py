@@ -261,9 +261,19 @@ class TranslationOrchestrator:
             on_stage("Stage 5: Performing deterministic dictionary replacement...")
         seg_by_id = {s.sentence_id: s for s in segments}
         for key, tr in translations.items():
-            if tr.validation_status == ValidationStatus.FAIL:
-                continue
             seg_occs = occ_by_sentence.get(tr.sentence_id, [])
+            if tr.validation_status == ValidationStatus.FAIL:
+                # Best-effort replacement for reviewer display while keeping FAIL status
+                if tr.intermediate_draft.strip() and seg_occs:
+                    try:
+                        preview, _ = PlaceholderReplacer.replace(
+                            tr.intermediate_draft, seg_occs, tr.language
+                        )
+                        tr.replaced_draft = preview
+                        tr.final_text = preview
+                    except Exception:
+                        pass
+                continue
             seg_obj = seg_by_id[tr.sentence_id]
             try:
                 replaced, _ = PlaceholderReplacer.replace(
