@@ -41,9 +41,11 @@ LANGUAGE_SPECS: dict[TargetLanguage, LanguageSpec] = {
         script_name="Devanagari",
         unicode_range=(0x0900, 0x097F),
         guidance=(
-            "Use standard, natural Hindi in Devanagari script. Maintain correct gender, "
-            "number, tense, and verb agreement. Avoid unnecessarily complicated vocabulary "
-            "and match the conversational or formal tone of the English source."
+            "Use standard, pure (Shuddh) Hindi in Devanagari script, preferring Sanskrit-derived "
+            "(Tatsama/Tadbhava) vocabulary over Urdu, Persian, or Arabic loanwords (for example, "
+            "prefer आवश्यक over ज़रूरी, उपयोग over इस्तेमाल, समय over वक़्त, अधिक over ज़्यादा, "
+            "परंतु over लेकिन, and कठिन over मुश्किल). Maintain correct gender, number, tense, "
+            "and verb agreement, and match the formal or informative tone of the English source."
         ),
     ),
     TargetLanguage.TAMIL: LanguageSpec(
