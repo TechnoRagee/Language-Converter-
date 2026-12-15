@@ -10,12 +10,14 @@ import streamlit as st
 
 from lang_converter.config import ALL_LANGUAGES, LANGUAGE_SPECS, Settings
 from lang_converter.dictionary import ExcelDictionaryManager
+from lang_converter.ingestion.html_to_docx import html_has_visible_text, html_to_docx
 from lang_converter.models import ApprovalStatus
 from lang_converter.pipeline import TranslationOrchestrator
 from lang_converter.providers.external_providers import OllamaProvider
 from lang_converter.providers.gemini_provider import GeminiProvider
 from lang_converter.storage import SQLiteStore
 from lang_converter.ui import run_async
+from lang_converter.ui.rich_editor import rich_text_editor
 
 _DEFAULT_MODELS: dict[str, str] = {
     "gemini": "gemini-3.5-flash-lite",
@@ -232,7 +234,11 @@ def render_translate_view(
         if not selected_languages:
             st.warning("Select at least one target language above.")
 
-    input_mode = st.radio("Input Format", ["Plain Text", "Microsoft Word (.docx)"], horizontal=True)
+    input_mode = st.segmented_control(
+        "Input Format",
+        ["Rich Text (Word-style)", "Plain Text", "Microsoft Word (.docx)"],
+        default="Rich Text (Word-style)",
+    ) or "Rich Text (Word-style)"
 
     orchestrator = TranslationOrchestrator(
         settings=settings,
@@ -257,7 +263,49 @@ def render_translate_view(
     lang_count = len(selected_languages)
     lang_label = f"{lang_count} Language{'s' if lang_count != 1 else ''}"
 
-    if input_mode == "Plain Text":
+    if input_mode == "Rich Text (Word-style)":
+        source_name = st.text_input("Document Label", value="formatted_document.docx")
+        st.caption(
+            "Type or paste formatted content from Word/Docs (headings, bold, italic, underline, "
+            "bullets, numbered lists, and tables). Output Word (.docx) files keep the exact same format."
+        )
+        editor_html = rich_text_editor(key="rich_input_editor")
+        has_text = html_has_visible_text(editor_html)
+        if st.button(
+            f"Start Translation ({lang_label})",
+            type="primary",
+            disabled=(not has_text or not selected_languages),
+        ):
+            status_box = st.status("Running Rich Text -> DOCX translation pipeline...", expanded=True)
+            live_line = status_box.empty()
+            try:
+                clean_name = (source_name.strip() or "formatted_document.docx")
+                if not clean_name.lower().endswith(".docx"):
+                    clean_name = f"{Path(clean_name).stem}.docx"
+                with tempfile.TemporaryDirectory() as tmp_dir:
+                    tmp_path = Path(tmp_dir) / clean_name
+                    html_to_docx(editor_html, tmp_path)
+                    job_id = run_async(
+                        orchestrator.run_docx_job(
+                            tmp_path,
+                            provider_name=provider_name,
+                            model_name=model_name.strip() or None,
+                            run_polishing=run_polishing,
+                            polish_dictionary_only=polish_dictionary_only,
+                            target_languages=selected_languages,
+                            auto_approve_passed=auto_approve_passed,
+                            enable_fallback=enable_fallback,
+                            fallback_model_name=fallback_model_name,
+                            on_stage=lambda msg: live_line.write(msg),
+                        )
+                    )
+                status_box.update(label=f"Pipeline completed! Job ID: {job_id}", state="complete")
+                st.session_state["active_job_id"] = job_id
+                _show_completion_summary(job_id)
+            except Exception as exc:
+                status_box.update(label="Pipeline failed", state="error")
+                st.error(str(exc))
+    elif input_mode == "Plain Text":
         source_name = st.text_input("Document Label", value="speech_text.txt")
         text_input = st.text_area(
             "Enter or paste English text",

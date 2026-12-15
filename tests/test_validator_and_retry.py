@@ -92,6 +92,13 @@ def test_completeness_catches_untranslated_words_and_allows_english_dict_term() 
     )
     assert incomplete.status == ValidationStatus.FAIL
 
+    unconverted_proper_noun = ValidationEngine.validate_completeness(
+        source_text="It shares boundaries with Madhya Pradesh and Bihar.",
+        translated_text="यह Madhya Pradesh और बिहार के साथ सीमा साझा करता है।",
+        language=TargetLanguage.HINDI,
+    )
+    assert unconverted_proper_noun.status == ValidationStatus.FAIL
+
     # Intentional English spelling from dictionary must pass completeness
     allowed_occ = PlaceholderOccurrence(
         placeholder_id="W0001",

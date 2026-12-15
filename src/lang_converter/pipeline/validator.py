@@ -206,12 +206,11 @@ class ValidationEngine:
             if w_lower in _ENGLISH_STOPWORDS:
                 untranslated_hard.append(word)
             elif w_lower in src_lower:
-                # Lowercase source words left verbatim are untranslated common words -> FAIL
-                if word.islower() and len(word) >= 2:
+                # Source words (including proper nouns like "Madhya Pradesh") left verbatim
+                # in Latin script must be translated/transliterated -> FAIL so retry fixes them
+                if len(word) >= 2:
                     untranslated_hard.append(word)
-                elif len(word) >= 2:
-                    untranslated_soft.append(word)
-            elif word.islower() and len(word) >= 3:
+            elif len(word) >= 3:
                 untranslated_soft.append(word)
 
         # If a high proportion of source words remained in Latin script, fail hard for retry

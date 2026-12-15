@@ -121,7 +121,10 @@ def build_translation_system_instruction(target_lang: TargetLanguage) -> str:
         "3. If formatting markers like [[FMT_1]]...[[/FMT_1]] are present, wrap the corresponding translated span "
         "in the exact same tags.\n"
         "4. Preserve meaning, tone, numbers, dates, names, and measurements accurately without adding or omitting facts.\n"
-        "5. Return valid JSON matching the requested schema."
+        f"5. Write ALL proper nouns, place/state/country names, and person names in {spec.script_name} script "
+        "(transliterate or use the standard target-language name, e.g., Madhya Pradesh -> मध्य प्रदेश in Hindi). "
+        "Never leave English/Latin words in the output except [[Wxxxx]] tokens or short all-caps acronyms (e.g., AI, GDP).\n"
+        "6. Return valid JSON matching the requested schema."
     )
 
 
